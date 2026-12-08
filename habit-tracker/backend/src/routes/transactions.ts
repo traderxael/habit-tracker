@@ -150,7 +150,7 @@ transactionsRouter.put("/:id", async (req, res) => {
        amount_cents = COALESCE(?, amount_cents),
        note = CASE WHEN ? THEN ? ELSE note END,
        date = COALESCE(?, date)
-     WHERE id = ?`,
+     WHERE id = ? AND user_id = ?`,
   ).run(
     type,
     body.amount_cents ?? null,
@@ -158,8 +158,9 @@ transactionsRouter.put("/:id", async (req, res) => {
     body.note === undefined || body.note === null ? null : String(body.note),
     body.date ?? null,
     id,
+    req.userId!,
   );
-  const row = (await db.prepare(`${SELECT_TX} WHERE t.id = ?`).get(id)) as TxRow;
+  const row = (await db.prepare(`${SELECT_TX} WHERE t.id = ? AND t.user_id = ?`).get(id, req.userId!)) as TxRow;
   res.json({ transaction: serializeTx(row) });
 });
 

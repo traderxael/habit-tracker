@@ -114,7 +114,7 @@ goalsRouter.put("/:id", async (req, res) => {
        icon = CASE WHEN ? THEN ? ELSE icon END,
        target_cents = COALESCE(?, target_cents),
        deadline = CASE WHEN ? THEN ? ELSE deadline END
-     WHERE id = ?`,
+     WHERE id = ? AND user_id = ?`,
   ).run(
     typeof name === "string" && name.trim() ? name.trim() : null,
     icon !== undefined ? 1 : 0,
@@ -123,8 +123,9 @@ goalsRouter.put("/:id", async (req, res) => {
     deadline !== undefined ? 1 : 0,
     deadline ?? null,
     id,
+    req.userId!,
   );
-  const row = (await db.prepare(`${SELECT_GOAL} WHERE g.id = ?`).get(id)) as GoalRow;
+  const row = (await db.prepare(`${SELECT_GOAL} WHERE g.id = ? AND g.user_id = ?`).get(id, req.userId!)) as GoalRow;
   res.json({ goal: serializeGoal(row) });
 });
 

@@ -5,6 +5,10 @@ on:
     branches: [main, master]
   pull_request:
 
+# La CI solo necesita leer el código: construir y testear no escriben nada.
+permissions:
+  contents: read
+
 jobs:
   build-test:
     runs-on: ubuntu-latest

@@ -130,7 +130,7 @@ habitsRouter.put("/:id", async (req, res) => {
        archived = COALESCE(?, archived),
        goal_id = CASE WHEN ? THEN ? ELSE goal_id END,
        goal_amount_cents = CASE WHEN ? THEN ? ELSE goal_amount_cents END
-     WHERE id = ?`,
+     WHERE id = ? AND user_id = ?`,
   ).run(
     typeof name === "string" && name.trim() ? name.trim() : null,
     icon !== undefined ? (typeof icon === "string" ? icon : null) : null,
@@ -142,8 +142,9 @@ habitsRouter.put("/:id", async (req, res) => {
     goal_amount_cents !== undefined ? 1 : 0,
     goal_amount_cents !== undefined && goal_amount_cents !== null ? Number(goal_amount_cents) : null,
     id,
+    userId,
   );
-  const updated = (await db.prepare("SELECT * FROM habits WHERE id = ?").get(id)) as HabitRow;
+  const updated = (await db.prepare("SELECT * FROM habits WHERE id = ? AND user_id = ?").get(id, userId)) as HabitRow;
   res.json({ habit: serialize(updated) });
 });
 

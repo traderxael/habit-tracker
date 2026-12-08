@@ -88,15 +88,16 @@ debtsRouter.put("/:id", async (req, res) => {
        name = COALESCE(?, name),
        total_cents = COALESCE(?, total_cents),
        due_date = CASE WHEN ? THEN ? ELSE due_date END
-     WHERE id = ?`,
+     WHERE id = ? AND user_id = ?`,
   ).run(
     typeof name === "string" && name.trim() ? name.trim() : null,
     total_cents ?? null,
     due_date !== undefined ? 1 : 0,
     due_date ?? null,
     id,
+    req.userId!,
   );
-  const row = (await db.prepare(`${SELECT_DEBT} WHERE d.id = ?`).get(id)) as DebtRow;
+  const row = (await db.prepare(`${SELECT_DEBT} WHERE d.id = ? AND d.user_id = ?`).get(id, req.userId!)) as DebtRow;
   res.json({ debt: serializeDebt(row) });
 });
 

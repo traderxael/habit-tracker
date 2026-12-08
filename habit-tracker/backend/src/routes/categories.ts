@@ -83,6 +83,6 @@ categoriesRouter.delete("/:id", async (req, res) => {
     res.status(409).json({ error: "La categoría tiene movimientos asociados y no puede borrarse" });
     return;
   }
-  await db.prepare("DELETE FROM categories WHERE id = ?").run(id);
+  await db.prepare("DELETE FROM categories WHERE id = ? AND user_id = ?").run(id, req.userId!);
   res.status(204).end();
 });
